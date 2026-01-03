@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group, .dashboard-section {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #mockDataBtn {
+            background-color: #2196F3;
+        }
+        #mockDataBtn:hover {
+            background-color: #0b7dda;
+        }
+        #responseArea, #dashboardArea {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            min-height: 50px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Product Dashboard</h1>
+
+    <!-- Product Form -->
+    <h2>Add/Edit Product</h2>
+    <form id="productForm">
+        <div class="form-group">
+            <label for="productName">Product Name:</label>
+            <input type="text" id="productName" required>
+        </div>
+        <div class="form-group">
+            <label for="productCategory">Product Category:</label>
+            <input type="text" id="productCategory" required>
+        </div>
+        <div class="form-group">
+            <label for="price">Price:</label>
+            <input type="number" id="price" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="sellerName">Seller Name:</label>
+            <select id="sellerName" required>
+                <option value="">Select Seller</option>
+                <option value="Youssef El Amrani">Youssef El Amrani</option>
+                <option value="Fatima Zahra">Fatima Zahra</option>
+                <option value="Karim Benali">Karim Benali</option>
+                <option value="Leila Othmani">Leila Othmani</option>
+                <option value="Ahmed Bouzidi">Ahmed Bouzidi</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="sellerNumber">Seller Contact Number:</label>
+            <select id="sellerNumber" required>
+                <option value="">Select Number</option>
+                <option value="+212612345678">+212 612345678</option>
+                <option value="+212623456789">+212 623456789</option>
+                <option value="+212634567890">+212 634567890</option>
+                <option value="+212645678901">+212 645678901</option>
+                <option value="+212656789012">+212 656789012</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="location">Location:</label>
+            <select id="location" required>
+                <option value="">Select Location</option>
+                <option value="Casablanca">Casablanca</option>
+                <option value="Rabat">Rabat</option>
+                <option value="Marrakech">Marrakech</option>
+                <option value="Fes">Fes</option>
+                <option value="Tangier">Tangier</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="image1">Image Link 1:</label>
+            <input type="url" id="image1">
+        </div>
+        <div class="form-group">
+            <label for="image2">Image Link 2:</label>
+            <input type="url" id="image2">
+        </div>
+        <div class="form-group">
+            <label for="image3">Image Link 3:</label>
+            <input type="url" id="image3">
+        </div>
+        <div class="form-group">
+            <label for="rating">Rating:</label>
+            <input type="number" id="rating" step="0.1" min="0" max="5" required>
+        </div>
+        <input type="hidden" id="productId">
+        <button type="button" id="mockDataBtn">Fill Mock Data</button>
+        <button type="submit" id="submitBtn">Submit</button>
+        <button type="button" id="clearBtn">Clear</button>
+    </form>
+
+    <!-- Dashboard -->
+    <h2>Dashboard</h2>
+    <div class="form-group">
+        <label for="dashboardSeller">Filter by Seller:</label>
+        <select id="dashboardSeller">
+            <option value="">All Sellers</option>
+            <option value="Youssef El Amrani">Youssef El Amrani</option>
+            <option value="Fatima Zahra">Fatima Zahra</option>
+            <option value="Karim Benali">Karim Benali</option>
+            <option value="Leila Othmani">Leila Othmani</option>
+            <option value="Ahmed Bouzidi">Ahmed Bouzidi</option>
+        </select>
+    </div>
+    <div id="dashboardArea">
+        <p>Dashboard will display here. Mock data is used for testing.</p>
+    </div>
+
+    <!-- Response Area -->
+    <div id="responseArea"></div>
+
+    <script>
+        const scriptUrl = "https://script.google.com/macros/s/AKfycbyi-Q9--Y-z3rLNtokC2s0tu8CmqhcJNGMDSkdZKGJ1mLwVU5kF7dSJr6Cw1wikBs4M2A/exec";
+
+        // Mock data for testing
+        document.getElementById("mockDataBtn").addEventListener("click", function() {
+            document.getElementById("productName").value = "Sample Product";
+            document.getElementById("productCategory").value = "Electronics";
+            document.getElementById("price").value = "199.99";
+            document.getElementById("description").value = "This is a sample product description.";
+            document.getElementById("sellerName").value = "Youssef El Amrani";
+            document.getElementById("sellerNumber").value = "+212612345678";
+            document.getElementById("location").value = "Casablanca";
+            document.getElementById("image1").value = "https://example.com/image1.jpg";
+            document.getElementById("image2").value = "https://example.com/image2.jpg";
+            document.getElementById("image3").value = "https://example.com/image3.jpg";
+            document.getElementById("rating").value = "4.5";
+        });
+
+        // Clear form
+        document.getElementById("clearBtn").addEventListener("click", function() {
+            document.getElementById("productForm").reset();
+            document.getElementById("productId").value = "";
+            document.getElementById("submitBtn").textContent = "Submit";
+        });
+
+        // Submit form
+        document.getElementById("productForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const responseArea = document.getElementById("responseArea");
+            responseArea.className = "loading";
+            responseArea.textContent = "Sending data...";
+
+            const formData = {
+                id: document.getElementById("productId").value,
+                productName: document.getElementById("productName").value,
+                productCategory: document.getElementById("productCategory").value,
+                price: document.getElementById("price").value,
+                description: document.getElementById("description").value,
+                sellerName: document.getElementById("sellerName").value,
+                sellerNumber: document.getElementById("sellerNumber").value,
+                location: document.getElementById("location").value,
+                image1: document.getElementById("image1").value,
+                image2: document.getElementById("image2").value,
+                image3: document.getElementById("image3").value,
+                rating: document.getElementById("rating").value,
+            };
+
+            // Simulate API call for testing
+            setTimeout(() => {
+                responseArea.className = "success";
+                responseArea.textContent = "Data submitted successfully! (Mock response)";
+                document.getElementById("productForm").reset();
+                document.getElementById("productId").value = "";
+                document.getElementById("submitBtn").textContent = "Submit";
+            }, 1000);
+        });
+
+        // Filter dashboard by seller (mock)
+        document.getElementById("dashboardSeller").addEventListener("change", function() {
+            const dashboardArea = document.getElementById("dashboardArea");
+            const sellerName = this.value;
+            if (!sellerName) {
+                dashboardArea.innerHTML = "<p>Showing all products (mock data).</p>";
+            } else {
+                dashboardArea.innerHTML = `<p>Showing products for <strong>${sellerName}</strong> (mock data).</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
